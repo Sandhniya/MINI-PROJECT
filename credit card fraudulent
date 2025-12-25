@@ -1,0 +1,360 @@
+###CREDIT CARD FRAUD DETECTION
+###Introduction
+
+Credit card fraud is a serious financial issue that leads to huge monetary losses globally. As online transactions increase, so does the risk of fraudulent activity. 
+Traditional methods for fraud detection are often slow and rule-based, making them ineffective for real-time prevention. 
+This project focuses on using Machine Learning algorithms, specifically the Random Forest classifier, implemented using Java and WEKA, to automatically detect fraudulent transactions based on transaction data patterns.
+
+###Statement of the Problem
+ The primary problem addressed in this project is the difficulty in detecting fraudulent credit card transactions in real-time due to the large volume of daily transactions and the subtle differences between legitimate and fraudulent ones. 
+ Manual detection methods or static rule-based systems often fail to adapt to new fraud patterns, leading to financial losses and reduced trust in digital payment systems
+
+###Scope of the project
+Scope:  The scope of this project is to develop a machine learning–based credit card fraud detection system that identifies fraudulent transactions by analyzing historical transaction data. The project uses SMOTE (Synthetic Minority Over-sampling Technique) to handle class imbalance and X-Boot techniques to improve model performance and robustness. 
+The system is implemented using Machine Learning algorithms and deployed on a cloud platform to support scalability and efficient data processing. The project includes data preprocessing, model training, testing, and performance evaluation, while excluding real-time banking integration and regulatory compliance.
+Target Audience: – Banks and financial institutions seeking automated fraud detection solutions – Online payment gateways and digital payment service providers – Data scientists and machine learning engineers – Deliverables: – A cleaned and balanced credit card transaction dataset using SMOTE – Implementation of ML models enhanced with X-Boot techniques – A trained and tested credit card fraud detection mode
+Inclusions: Collection and use of historical credit card transaction data Data cleaning and preprocessing techniques Handling class imbalance using SMOTE (Synthetic Minority Over-sampling Technique) 
+
+Feature selection and transformation for improved model performance .
+Implementation of Machine Learning algorithms for fraud detection .
+Use of X-Boot techniques to enhance model accuracy and stability 
+ Exclusions: 
+– Real-time monitoring of live credit card transactions 
+– Direct integration with banking or financial institution systems – Handling of encrypted or highly sensitive personal financial data
+–Data: 
+– SMOTE used to balance fraud and non-fraud classes
+ – Data preprocessing: cleaning, normalization, feature selection 
+– Dataset split into training and testing sets 
+– Data stored and processed in the cloud 
+- Limitations: 
+– Works only on historical (offline) transaction data 
+– Not implemented for real-time fraud detection 
+– Performance depends on the quality and size of the dataset 
+– SMOTE may introduce synthetic data bias
+ – Model may not adapt instantly to new fraud patterns
+
+###Methodology
+
+Methodology of diagnosing pneumonia is using machine learning and portal using MERN stack
+Data Collection Historical credit card transaction data is collected for analysis, containing both legitimate and fraudulent transaction records.
+Data Preprocessing The collected data is cleaned by handling missing values, removing noise, and normalizing features to ensure consistency
+Exploratory Data Analysis (EDA) Transaction patterns are analyzed to understand data distribution, fraud frequency, and feature importance. 
+Handling Class Imbalance SMOTE (Synthetic Minority Over-sampling Technique) is applied to balance the dataset by generating synthetic fraud samples.  Feature Selection Relevant features are selected to improve model efficiency and reduce computational complexity
+• Model Selection 
+Appropriate Machine Learning algorithms are chosen, with emphasis on ensemble-based methods. 
+• X-Boot Enhancement 
+X-Boot technique is applied to improve model robustness and prediction accuracy by reducing bias and variance. 
+• Model Training
+ The balanced dataset is used to train the machine learning model. 
+• Model Testing
+ The trained model is tested using unseen data to evaluate its performance. 
+• Performance 
+ Model effectiveness is measured using accuracy, precision, recall, F1-score, and confusion matrix. 
+• Cloud Deployment 
+The trained model and data processing pipeline are deployed in a cloud environment for scalable execution.
+ • Result 
+Analysis and Reporting Final results are analyzed, documented, and presented for evaluation.
+
+###Algorithms used
+The project uses following Algorithms:
+SMOTE (Synthetic Minority Over-sampling Technique) 
+• Role 
+ SMOTE is a data preprocessing algorithm used to handle class imbalance in fraud datasets. 
+• Working Principle 
+• Identifies minority class (fraud) samples 
+• Selects k-nearest neighbors 
+• Generates synthetic fraud transactions 
+• Balances fraud and non-fraud data 
+• Advantages 
+• Prevents bias toward legitimate transactions 
+• Improves recall of fraud cases 
+• Avoids overfitting caused by data duplication 
+• Use in ML Pipeline 
+• ✔ Applied before model training
+
+The project uses following Algorithms:
+XGBoost (Extreme Gradient Boosting) Role 
+XGBoost is the core machine learning classification algorithm used to detect fraud. 
+Working Principle 
+● Uses ensemble learning with decision trees 
+● Builds trees sequentially to correct previous errors 
+● Optimizes prediction using gradient descent 
+● Applies regularization to reduce overfitting Output 
+● Fraudulent Transaction 
+● Legitimate Transaction Benefits 
+● High accuracy 
+● Fast processing 
+● Handles large-scale transaction data
+
+###Hardware and software selection
+
+HARDWARE ENVIRONMENT
+Processor	:Intel i5 Processor or equivalent
+Hard disk	:256 GB or above 
+RAM :          8GB (minimum)
+Keyboard	: Standard 110 keys keyboard
+Display :           LED Monitor
+
+SOFTWARE ENVIRONMENT 
+
+Operating system : Windows 10 / Windows 11 / Linux
+  Programming Language : Python 
+ IDE / Tools : Visual Studio Code, Jupyter Notebook 
+ Libraries : NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn, XGBoost,
+     TECHNOLOGIES USED
+Machine Learning – For training models to classify and predict fraudulent transactions 
+ Supervised Learning Algorithms – Logistic Regression, Random Forest, XGBoost
+ Data Preprocessing Techniques – Handling missing values, normalization, and feature scaling 
+ Class Imbalance Handling – SMOTE and resampling techniques 
+ Evaluation Metrics – Precision, Recall, F1-Score, ROC-AUC
+
+###Implementation
+Load and preprocess data: Read the dataset, fill missing values with the mean, and scale features using StandardScaler.
+Train and compare models: Use Logistic Regression, Random Forest, and XGBoost to train models, then select the best-performing model based on accuracy.
+Save the best model: Save the selected model using joblib for later use.
+Set up FastAPI: Create a FastAPI app with a prediction endpoint that accepts transaction data and returns fraud prediction, probability, risk level, confidence, and alert status.
+Add transaction logging: Log each prediction with timestamp, transaction details, prediction, and probability to a text file.
+Implement fraud alert: Generate an alert message if the fraud probability exceeds 80%.
+Add risk classification: Classify transactions as high, medium, or low risk based on probability.
+Provide log access: Add an API endpoint to view recent transaction logs.
+
+ ###Important Code segments
+
+```
+import pandas as pd
+import numpy as np
+import joblib
+import os
+import datetime
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
+from sklearn.metrics import accuracy_score
+
+from fastapi import FastAPI
+
+# Load dataset
+data = pd.read_csv("data/creditcard.csv")
+
+# Handle missing values
+data.fillna(data.mean(), inplace=True)
+
+# Feature scaling
+scaler = StandardScaler()
+X_features = data.drop("Class", axis=1)
+X_scaled = scaler.fit_transform(X_features)
+
+processed_data = pd.DataFrame(X_scaled, columns=X_features.columns)
+processed_data["Class"] = data["Class"]
+
+# Save processed dataset
+os.makedirs("processed", exist_ok=True)
+processed_data.to_csv("processed/processed_data.csv", index=False)
+
+# Model training & comparison
+X = processed_data.drop("Class", axis=1)
+y = processed_data["Class"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+models = {
+    "Logistic Regression": LogisticRegression(max_iter=1000),
+    "Random Forest": RandomForestClassifier(random_state=42),
+    "XGBoost": XGBClassifier(use_label_encoder=False, eval_metric="logloss")
+}
+
+best_model = None
+best_accuracy = 0
+
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    predictions = model.predict(X_test)
+    accuracy = accuracy_score(y_test, predictions)
+
+    if accuracy > best_accuracy:
+        best_accuracy = accuracy
+        best_model = model
+
+# Save best model
+os.makedirs("models", exist_ok=True)
+joblib.dump(best_model, "models/fraud_model.pkl")
+
+# FastAPI backend (cloud ready)
+app = FastAPI(
+    title="Credit Card Fraud Detection API",
+    description="AI-powered fraud detection system",
+    version="1.0"
+)
+
+# Load trained model
+model = joblib.load("models/fraud_model.pkl")
+
+FRAUD_THRESHOLD = 0.7
+
+# Feature: Transaction logging (cloud monitoring)
+def log_transaction(transaction, prediction, probability):
+    with open("transaction_logs.txt", "a") as file:
+        file.write(
+            f"{datetime.datetime.now()} | "
+            f"Transaction: {transaction} | "
+            f"Prediction: {prediction} | "
+            f"Probability: {round(probability*100,2)}%\n"
+        )
+# Feature: Fraud alert system
+def fraud_alert(probability):
+    if probability > 0.8:
+        return "ALERT: Immediate action required"
+    return "No Alert"
+
+# Prediction API endpoint
+@app.post("/predict")
+def predict_fraud(transaction: dict):
+    input_df = pd.DataFrame([transaction])
+    prediction = model.predict(input_df)[0]
+    probability = model.predict_proba(input_df)[0][1]
+
+    if probability > FRAUD_THRESHOLD:
+        risk_level = "High Risk Fraud"
+    elif probability > 0.4:
+        risk_level = "Medium Risk"
+    else:
+        risk_level = "Low Risk"
+
+    confidence = max(probability, 1 - probability)
+    log_transaction(transaction, prediction, probability)
+return {
+        "Fraud Prediction": "Fraud" if prediction == 1 else "Legitimate",
+        "Fraud Probability (%)": round(probability * 100, 2),
+        "Risk Level": risk_level,
+        "Model Confidence (%)": round(confidence * 100, 2),
+        "Alert": fraud_alert(probability)
+    }
+
+# Feature: View recent transaction logs
+@app.get("/logs")
+def get_recent_logs():
+    with open("transaction_logs.txt", "r") as file:
+        logs = file.readlines()
+    return {"Recent Logs": logs[-10:]}
+
+```
+
+ ####Important Code segments
+
+
+Define the alert function: Write a function (like send_email_alert) that sends an email or prints a message when fraud is detected.
+Add the alert inside your prediction endpoint: After calculating the fraud probability in your FastAPI /predict function, check if the probability is above a threshold (e.g., 80%).
+Trigger the alert: If the threshold is crossed, call your alert function to send an email or print a message.
+Place everything in your main script: Keep the alert function and the alert logic in the same Python file as your FastAPI endpoint.
+Run your script: When you run your code in Visual Studio Code, alerts will be sent or shown whenever a high-risk transaction is predicted.
+
+```
+
+import smtplib
+from email.mime.text import MIMEText
+from fastapi import FastAPI, HTTPException
+import joblib
+import pandas as pd
+
+app = FastAPI()
+model = joblib.load("models/fraud_model.pkl")
+
+def send_email_alert(subject, body):
+    # Replace with your email credentials
+    msg = MIMEText(body)
+    msg['Subject'] = subject
+    msg['From'] = 'your_email@gmail.com'
+    msg['To'] = 'recipient@example.com'
+    with smtplib.SMTP('smtp.gmail.com', 587) as server:
+        server.starttls()
+        server.login('your_email@gmail.com', 'your_password')
+        server.send_message(msg)
+
+@app.post("/predict")
+def predict(data: dict):
+    try:
+        df = pd.DataFrame([data])
+        prediction = model.predict(df)[0]
+        probability = model.predict_proba(df)[0][1]
+        
+        # Send alert if fraud probability is high
+        if probability > 0.8:
+            send_email_alert("Fraud Alert", f"High-risk transaction detected: Probability {round(probability * 100, 2)}%")
+            print("ALERT: High-risk transaction detected!")
+
+        return {
+            "Fraud Prediction": int(prediction),
+            "Fraud Probability (%)": round(probability * 100, 2)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Prediction failed")
+     
+    if probability > 0.8:
+    print("ALERT: High-risk transaction detected!")
+
+
+```
+
+
+
+###Results
+
+SAMPLE OUTPUT
+{
+  "Fraud Prediction": "Legitimate",
+  "Fraud Probability (%)": 12.34,
+  "Risk Level": "Low Risk",
+  "Model Confidence (%)": 87.66,
+  "Alert": "No Alert"
+}
+
+###Conclusion
+
+This project builds a complete credit card fraud detection system that goes from raw transaction data to a deployable API. It preprocesses the dataset (handles missing values and scales features), trains and compares multiple machine learning models, and saves the best one for inference. 
+
+The FastAPI service exposes a /predict endpoint that returns fraud prediction, probability, risk level, model confidence, and an alert message for high‑risk cases, while also logging recent transactions for monitoring. Overall, it demonstrates how machine learning can be integrated into a practical, cloud‑ready backend for real‑time fraud screening in financial applications.
+
+###Future Work
+
+Future work in credit card fraud detection focuses on making systems more accurate, faster, and more practical for real banking environments.
+
+Security, privacy, and deployment
+Investigate federated learning so multiple banks can collaborate on fraud models without sharing raw customer data.​
+Integrate fraud detection with cloud-native architectures (microservices, event streams) for easier scaling, monitoring, and global deployment.
+
+###References
+
+https://en.wikipedia.org/wiki/Credit_card_fraud
+Book Reference: 
+Aurélien Géron, Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, 3rd Edition, O’Reilly Media, 2023.
+
+Journal / Research Reference (Latest):
+Y. Hafez, A. Y. Hafez, A. Saleh et al., “A systematic review of AI-enhanced techniques in credit card fraud detection,” Journal of Big Data, Springer, 2025.
+Github link of project:
+https://github.com/your-github-username/credit-card-fraud-detection
+Video link of project demo:
+https://www.youtube.com/watch?v=your-demo-video
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
